@@ -23,9 +23,10 @@ import { PaginationInterface } from 'src/common/interfaces/pagination.interface'
 import { CreateUserDto } from 'src/common/validators/create-user.dto';
 import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { UpdateUserDto } from 'src/common/validators/update-user.dto';
+import { UserStatusGuard } from 'src/common/guards/user-status.guard';
 
 @Controller('users')
-@UseGuards(JwtAuthGuard, PermissionsGuard)
+@UseGuards(JwtAuthGuard, UserStatusGuard, PermissionsGuard)
 @ApiTags('Usuarios')
 @ApiCookieAuth('auth_token')
 export class UsersController {

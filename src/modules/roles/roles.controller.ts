@@ -24,9 +24,10 @@ import { IdPipe } from 'src/common/pipes/id.pipe';
 import { Request } from 'express';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { UsersService } from '../users/users.service';
+import { UserStatusGuard } from 'src/common/guards/user-status.guard';
 
 @Controller('roles')
-@UseGuards(JwtAuthGuard, PermissionsGuard)
+@UseGuards(JwtAuthGuard, UserStatusGuard, PermissionsGuard)
 @ApiTags('Roles')
 @ApiCookieAuth('auth_token')
 export class RolesController {

@@ -18,6 +18,7 @@ import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { ChangePasswordDto } from 'src/common/validators/change-password.dto';
 import { Cache } from 'cache-manager';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
+import { UserStatusGuard } from 'src/common/guards/user-status.guard';
 
 @Controller('auth')
 @ApiTags('Autenticación')
@@ -74,7 +75,7 @@ export class AuthController {
     @Patch('/change-password')
     @HttpCode(204)
     @ApiCookieAuth('auth_token')
-    @UseGuards(JwtAuthGuard)
+    @UseGuards(JwtAuthGuard, UserStatusGuard)
     async changePassword(@Body() body: ChangePasswordDto, @Req() req: Request) {
         const userId: number = req['user']['userId'];
         const cacheKey = `change_password_attempts:${userId}`;

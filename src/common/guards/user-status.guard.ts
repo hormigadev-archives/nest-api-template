@@ -12,7 +12,7 @@ import { UserStatus } from '../enums/UserStatus.enum';
 import { RolesService } from 'src/modules/roles/roles.service';
 
 @Injectable()
-export class PermissionsGuard implements CanActivate {
+export class UserStatusGuard implements CanActivate {
     constructor(private readonly usersService: UsersService) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
