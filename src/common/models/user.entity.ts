@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany, JoinTable } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToMany, JoinTable, AfterLoad } from 'typeorm';
 import { Role } from './role.entity';
 import { UserStatus } from '../enums/UserStatus.enum';
 
@@ -40,4 +40,15 @@ export class User {
     roles: Role[];
 
     isAdmin: boolean;
+    permissions: number;
+
+    @AfterLoad()
+    computePermissios() {
+        let combinedPermissions = 0;
+        this.roles?.forEach((role) => {
+            combinedPermissions |= role.permissions;
+        });
+
+        this.permissions = combinedPermissions;
+    }
 }

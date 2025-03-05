@@ -1,4 +1,10 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+    BadRequestException,
+    ForbiddenException,
+    Injectable,
+    InternalServerErrorException,
+    NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PaginationInterface } from 'src/common/interfaces/pagination.interface';
 import { ServiceInterface } from 'src/common/interfaces/service.interface';
@@ -43,6 +49,7 @@ export class UsersService
                 .leftJoinAndSelect('user.roles', 'role')
                 .skip(this.page(pagination))
                 .take(pagination.limit)
+                .where('status = :status', { status: UserStatus.Active })
                 .getMany();
 
             return users;
@@ -79,7 +86,9 @@ export class UsersService
 
     async findOneByEmail(email: string): Promise<User> {
         try {
-            return await this.usersRepository.findOneBy({ email });
+            const user = await this.usersRepository.findOneBy({ email });
+            await this.validateStatus(user.id);
+            return user;
         } catch (error) {
             this.handleError('findOneByEmail', error);
         }
@@ -134,6 +143,7 @@ export class UsersService
 
     async update(id: number, dto: UpdateUserDto): Promise<User> {
         try {
+            await this.validateStatus(id);
             await this.findOne(id);
             await this.updateEntity(id, dto);
             return await this.findOne(id);
@@ -176,6 +186,7 @@ export class UsersService
 
     async setUserPassword(id: number, password: string): Promise<void> {
         try {
+            await this.validateStatus(id);
             await this.usersRepository
                 .createQueryBuilder()
                 .update()
@@ -188,6 +199,7 @@ export class UsersService
     }
 
     private async setUserStatus(id: number, status: UserStatus) {
+        await this.validateStatus(id);
         const user = await this.findOne(id);
         await this.usersRepository
             .createQueryBuilder()
@@ -198,5 +210,19 @@ export class UsersService
 
         user.status = status;
         return user;
+    }
+
+    private async validateStatus(id: number) {
+        const user = await this.findOne(id);
+        switch (user.status) {
+            case UserStatus.Inactive:
+                throw new ForbiddenException('Usuario inactivo.');
+            case UserStatus.Blocked:
+                throw new ForbiddenException('Usuario bloqueado.');
+            case UserStatus.Deleted:
+                throw new ForbiddenException('Usuario no encontrado.');
+            default:
+                throw new InternalServerErrorException('Estado de usuario desconocido.');
+        }
     }
 }

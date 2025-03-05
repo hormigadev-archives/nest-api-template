@@ -14,7 +14,7 @@ import {
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesService } from './roles.service';
 import { RequirePermissions } from 'src/common/decorators/require-permissions.decorator';
-import { Permissions } from 'src/common/enums/Permissions.enum';
+import { Permissions, PermissionsDict } from 'src/common/enums/Permissions.enum';
 import { PermissionsGuard } from 'src/common/guards/permissions.guard';
 import { PaginationPipe } from 'src/common/pipes/pagination.pipe';
 import { PaginationInterface } from 'src/common/interfaces/pagination.interface';
@@ -23,14 +23,30 @@ import { UpdateRoleDto } from 'src/common/validators/update-role.dto';
 import { IdPipe } from 'src/common/pipes/id.pipe';
 import { Request } from 'express';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
+import { UsersService } from '../users/users.service';
 
 @Controller('roles')
-@UseGuards(JwtAuthGuard)
-@UseGuards(PermissionsGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @ApiTags('Roles')
 @ApiCookieAuth('auth_token')
 export class RolesController {
-    constructor(private readonly rolesService: RolesService) {}
+    constructor(
+        private readonly rolesService: RolesService,
+        private readonly usersService: UsersService,
+    ) {}
+
+    @Get('/get-permissions')
+    @HttpCode(200)
+    @RequirePermissions([Permissions.ReadRoles, Permissions.CreateRoles])
+    async getPermissions(@Req() req: Request) {
+        const userId: number = req['user']['userId'];
+        const user = await this.usersService.findOne(userId, true);
+        const permissions = PermissionsDict.filter((perm) => {
+            return (user.permissions & perm.id) === perm.id;
+        });
+
+        return { permissions };
+    }
 
     @Get('/all')
     @HttpCode(200)
@@ -47,7 +63,7 @@ export class RolesController {
         @Query('pagination', PaginationPipe) pagination: PaginationInterface,
         @Req() req: Request,
     ) {
-        const userId: number = req['userId'];
+        const userId: number = req['user']['userId'];
         const roles = await this.rolesService.findRoles(userId, pagination);
         return { roles };
     }

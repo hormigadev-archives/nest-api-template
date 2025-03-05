@@ -25,8 +25,7 @@ import { ApiCookieAuth, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { UpdateUserDto } from 'src/common/validators/update-user.dto';
 
 @Controller('users')
-@UseGuards(JwtAuthGuard)
-@UseGuards(PermissionsGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @ApiTags('Usuarios')
 @ApiCookieAuth('auth_token')
 export class UsersController {
@@ -54,7 +53,7 @@ export class UsersController {
     @HttpCode(200)
     @RequirePermissions([])
     async getInfo(@Req() req: Request) {
-        const userId: number = req['userId'];
+        const userId: number = req['user']['userId'];
         const user = await this.service.findOne(userId, true);
         delete user.password;
         return { user };
@@ -82,7 +81,7 @@ export class UsersController {
     @HttpCode(204)
     @RequirePermissions([Permissions.UpdateUsers])
     async updateUser(@Body() body: UpdateUserDto, @Req() req: Request) {
-        const userId: number = req['userId'];
+        const userId: number = req['user']['userId'];
         await this.service.update(userId, body);
         return {};
     }

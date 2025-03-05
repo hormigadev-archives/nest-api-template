@@ -17,3 +17,46 @@ export enum Permissions {
     ManageUsers = 512,
     ManageRoles = 1024,
 }
+
+export const PermissionsDict = [
+    {
+        id: Permissions.CreateUsers,
+        name: 'Crear Usuarios',
+    },
+    {
+        id: Permissions.ReadUsers,
+        name: 'Ver Usuarios',
+    },
+    {
+        id: Permissions.UpdateUsers,
+        name: 'Actualizar Usuarios',
+    },
+    {
+        id: Permissions.DeleteUsers,
+        name: 'Eliminar Usuarios',
+    },
+    {
+        id: Permissions.CreateRoles,
+        name: 'Crear Roles',
+    },
+    {
+        id: Permissions.ReadRoles,
+        name: 'Ver Roles',
+    },
+    {
+        id: Permissions.UpdateRoles,
+        name: 'Actualizar Roles',
+    },
+    {
+        id: Permissions.DeleteRoles,
+        name: 'Eliminar Roles',
+    },
+    {
+        id: Permissions.ManageUsers,
+        name: 'Gestionar Usuarios',
+    },
+    {
+        id: Permissions.ManageRoles,
+        name: 'Gestionar Roles',
+    },
+];

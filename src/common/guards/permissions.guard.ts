@@ -26,45 +26,36 @@ export class PermissionsGuard implements CanActivate {
         const userId = request.user?.userId;
 
         if (!userId) {
-            throw new ForbiddenException('User not found');
+            throw new ForbiddenException('Usuario no encontrado.');
         }
 
-        const user = await this.usersService.findOne(userId);
+        const user = await this.usersService.findOne(userId, true);
         if (user.status !== UserStatus.Active) {
-            throw new ForbiddenException('User is not active');
+            throw new ForbiddenException('Usuario no activo.');
         }
 
-        const roles = await this.rolesService.findByUser(user.id);
-        if (
-            roles.some((role) => {
-                return (role.permissions & Permissions.Admin) === Permissions.Admin;
-            })
-        ) {
+        if ((user.permissions & Permissions.Admin) === Permissions.Admin) {
             return true;
         }
         if (optional) {
             if (
                 permissions.some((perm) => {
-                    return roles.some((role) => {
-                        return (role.permissions & perm) === perm;
-                    });
+                    return (user.permissions & perm) === perm;
                 })
             ) {
                 return true;
             } else {
-                throw new ForbiddenException('Permission denied');
+                throw new ForbiddenException('Permisos insuficientes.');
             }
         } else {
             if (
                 permissions.every((perm) => {
-                    return roles.some((role) => {
-                        return (role.permissions & perm) === perm;
-                    });
+                    return (user.permissions & perm) === perm;
                 })
             ) {
                 return true;
             } else {
-                throw new ForbiddenException('Permission denied');
+                throw new ForbiddenException('Permisos insuficientes.');
             }
         }
     }
