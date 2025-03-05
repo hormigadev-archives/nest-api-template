@@ -7,6 +7,8 @@ import * as dotenv from 'dotenv';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { RolesModule } from './modules/roles/roles.module';
+import { CacheProviderModule } from './modules/cache/cache.module';
 
 dotenv.config();
 
@@ -21,9 +23,12 @@ dotenv.config();
             database: process.env.DB_NAME,
             synchronize: false,
             autoLoadEntities: true,
+            entities: [__dirname + '/common/models/*.entity{.ts,.js}'],
         }),
+        CacheProviderModule,
         UsersModule,
         AuthModule,
+        RolesModule,
     ],
     controllers: [AppController],
     providers: [AppService, JwtStrategy, JwtAuthGuard],

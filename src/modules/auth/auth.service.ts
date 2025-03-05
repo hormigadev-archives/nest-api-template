@@ -8,8 +8,8 @@ export class AuthService {
         return bcrypt.hash(password, 10);
     }
 
-    async passwordIsEqual(newPassword: string, passwordHash: string): Promise<boolean> {
-        return bcrypt.compare(newPassword, passwordHash);
+    async passwordIsEqual(password: string, passwordHash: string): Promise<boolean> {
+        return bcrypt.compare(password, passwordHash);
     }
 
     async generateToken(payload: any): Promise<string> {
